@@ -57,7 +57,13 @@ The store wants to keep customer addresses. Propose two architectures for the CU
 **HINT:** search type 1 vs type 2 slowly changing dimensions. 
 
 ```
-Your answer...
+Architecture 1: Type 1 Slowly Changing dimentions- Overwrite old data with new 
+Create customer address table with Customer_id, street_name, city, province, postal_code, country
+One to one relationship with customer table, one address for one customer, if preffered address changes, overwrite the existing address
+
+Architecture 2: Type 2 Slowly Changing dimentions- Create new record for each change: retine changes
+Create customer address table with Customer_id (FK), address_id(PK), street_name, city, province, postal_code, country,preference (to mark the customers preffered address)
+Many rows for customer. So its one to many relationship with customer table. When customer adds a new address it will be added alone with the old address. 
 ```
 
 ***
