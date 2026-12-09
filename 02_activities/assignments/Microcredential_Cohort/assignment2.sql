@@ -22,9 +22,18 @@ The `||` values concatenate the columns into strings.
 Edit the appropriate columns -- you're making two edits -- and the NULL rows will be fixed. 
 All the other rows will remain the same. */
 --QUERY 1
+SELECT *
 
+FROM product
+WHERE product_size IS NULL
+   OR product_qty_type IS NULL;
 
-
+SELECT 
+product_name,
+product_size,
+product_qty_type,
+product_name || ', ' || coalesce(product_size,'')|| ' (' ||coalesce(product_qty_type,'unit') || ')'
+FROM product
 
 --END QUERY
 
@@ -40,9 +49,17 @@ each new market date for each customer, or select only the unique market dates p
 HINT: One of these approaches uses ROW_NUMBER() and one uses DENSE_RANK(). 
 Filter the visits to dates before April 29, 2022. */
 --QUERY 2
+DROP TABLE IF EXISTS temp.customer_visits;
 
+CREATE TEMP TABLE customer_visits AS
+SELECT DISTINCT customer_id, market_date
+FROM customer_purchases
+WHERE market_date < '2022-04-29';
 
-
+SELECT customer_id,
+market_date,
+ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY market_date) AS visit_number
+FROM customer_visits;
 
 --END QUERY
 
@@ -52,9 +69,23 @@ then write another query that uses this one as a subquery (or temp table) and fi
 only the customer’s most recent visit.
 HINT: Do not use the previous visit dates filter. */
 --QUERY 3
+DROP TABLE IF EXISTS temp.customer_visits_all;
 
+CREATE TEMP TABLE customer_visits_all AS
+SELECT DISTINCT customer_id, market_date
+FROM customer_purchases;
 
+CREATE TEMP TABLE customer_visits_desc AS
 
+SELECT customer_id,
+market_date,
+ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY market_date DESC) AS visit_number
+FROM customer_visits_all;
+
+SELECT *
+FROM customer_visits_desc
+WHERE visit_number = 1
+ORDER BY customer_id;
 
 --END QUERY
 
@@ -66,7 +97,11 @@ You can make this a running count by including an ORDER BY in the window functio
 Filter the visits to dates before April 29, 2022. */
 --QUERY 4
 
-
+SELECT *,
+COUNT(product_id) OVER (PARTITION BY customer_id, product_id) AS times_purchased
+FROM customer_purchases
+WHERE market_date < '2022-04-29'
+ORDER BY customer_id, product_id, market_date;
 
 
 --END QUERY
